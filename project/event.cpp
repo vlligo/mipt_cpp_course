@@ -26,29 +26,37 @@ int parseId(const std::string& text) {
 }
 
 EventType parseType(const std::string& text) {
-    if (text == "lesson") {
+    std::string label =  text;
+    for (char& ch : label) {
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    }
+    if (label == "lesson") {
         return EventType::lesson;
     }
-    if (text == "deadline") {
+    if (label == "deadline") {
         return EventType::deadline;
     }
-    if (text == "exam") {
+    if (label == "exam") {
         return EventType::exam;
     }
-    if (text == "personal") {
+    if (label == "personal") {
         return EventType::personal;
     }
     throw std::invalid_argument("Unknown event type.");
 }
 
 Priority parsePriority(const std::string& text) {
-    if (text == "low") {
+    std::string label =  text;
+    for (char& ch : label) {
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    }
+    if (label == "low") {
         return Priority::low;
     }
-    if (text == "normal") {
+    if (label == "normal") {
         return Priority::normal;
     }
-    if (text == "high") {
+    if (label == "high") {
         return Priority::high;
     }
     throw std::invalid_argument("Unknown priority.");
