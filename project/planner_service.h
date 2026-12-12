@@ -7,6 +7,11 @@
 #include <vector>
 #include <optional>
 
+struct EventFilter {
+    std::optional<EventType> type;
+    std::optional<Priority> priority;
+};
+
 class PlannerService final {
     Repository<Event> repository;
 public:
@@ -16,11 +21,14 @@ public:
     void update(int id, EventDetails details);
     void remove(int id);
     [[nodiscard]] const std::vector<Event>& events() const;
+    [[nodiscard]] std::vector<Event> select(std::chrono::sys_days first,
+                          std::chrono::sys_days last,
+                          const EventFilter& filter) const;
+    [[nodiscard]] std::vector<Event> selectForDay(std::chrono::sys_days day,
+                                             const EventFilter& filter = {}) const;
+    [[nodiscard]] std::vector<Event> selectForWeek(std::chrono::sys_days day,
+                                              const EventFilter& filter = {}) const;
 };
 
-struct EventFilter {
-    std::optional<EventType> type;
-    std::optional<Priority> priority;
-};
 
 #endif  // MIPT_CPP_PLANNER_SERVICE_H

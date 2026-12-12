@@ -1,4 +1,5 @@
 #include "planner_service.h"
+#include "algorithms.h"
 
 #include <utility>
 
@@ -30,4 +31,32 @@ void PlannerService::remove(const int id) {
 
 const std::vector<Event>& PlannerService::events() const {
     return repository.getItems();
+}
+
+std::vector<Event> PlannerService::select(std::chrono::sys_days first,
+                                          std::chrono::sys_days last,
+                                          const EventFilter& filter) const {
+    auto selected = selectItems(repository.getItems(), [first, last, &filter](const Event& event) {
+        const auto& details = event.details;
+        return details.day >= first && details.day <= last &&
+               (!filter.type || details.type == *filter.type) &&
+               (!filter.priority || details.priority == *filter.priority);
+    });
+    sortItemsBy(selected, [](const Event& event) {
+        return std::make_pair(event.details.day, event.id);
+    });
+    return selected;
+}
+
+std::vector<Event> PlannerService::selectForDay(const std::chrono::sys_days day,
+                                               const EventFilter& filter) const {
+    return select(day, day, filter);
+}
+
+std::vector<Event> PlannerService::selectForWeek(const std::chrono::sys_days day,
+                                                const EventFilter& filter) const {
+    const auto weekday = std::chrono::weekday(day).iso_encoding();
+    const auto monday = day - std::chrono::days(weekday - 1);
+    const auto sunday = monday + std::chrono::days(6);
+    return select(monday, sunday, filter);
 }
